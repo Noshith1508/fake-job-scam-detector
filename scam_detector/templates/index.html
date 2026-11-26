@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fake Job / Internship Scam Detector</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: #f4f6f8;
+        margin: 0;
+        padding: 0;
+        color: #222;
+    }
+    header {
+        background: #1f2937;
+        color: white;
+        padding: 24px;
+        text-align: center;
+    }
+    header h1 { margin: 0; font-size: 1.6rem; }
+    header p { margin: 6px 0 0; color: #cbd5e1; font-size: 0.95rem; }
+    .container {
+        max-width: 720px;
+        margin: 30px auto;
+        padding: 0 16px;
+    }
+    .card {
+        background: white;
+        border-radius: 10px;
+        padding: 24px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 24px;
+    }
+    textarea {
+        width: 100%;
+        min-height: 180px;
+        padding: 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        resize: vertical;
+    }
+    button {
+        margin-top: 14px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 12px 22px;
+        border-radius: 8px;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .risk-badge {
+        display: inline-block;
+        padding: 8px 18px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        color: white;
+    }
+    .risk-High { background: #dc2626; }
+    .risk-Medium { background: #d97706; }
+    .risk-Low { background: #16a34a; }
+    .risk-Unknown { background: #6b7280; }
+    .score-bar-bg {
+        background: #e5e7eb;
+        border-radius: 6px;
+        height: 14px;
+        margin: 14px 0;
+        overflow: hidden;
+    }
+    .score-bar-fill {
+        height: 100%;
+        border-radius: 6px;
+    }
+    .reason-list {
+        list-style: none;
+        padding: 0;
+        margin: 12px 0 0;
+    }
+    .reason-list li {
+        padding: 10px 12px;
+        border-left: 4px solid #dc2626;
+        background: #fef2f2;
+        margin-bottom: 8px;
+        border-radius: 4px;
+        font-size: 0.92rem;
+    }
+    .no-flags {
+        color: #16a34a;
+        font-weight: 500;
+    }
+    .message {
+        margin-top: 12px;
+        font-size: 0.95rem;
+        color: #374151;
+    }
+    footer {
+        text-align: center;
+        color: #9ca3af;
+        font-size: 0.8rem;
+        margin: 30px 0;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🛡️ Fake Job / Internship Scam Detector</h1>
+    <p>Paste a job or internship posting below to check it for common scam indicators</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <form method="POST">
+            <label for="posting_text"><strong>Job / Internship Posting Text</strong></label><br><br>
+            <textarea id="posting_text" name="posting_text" placeholder="Paste the full job description, message, or email content here...">{{ posting_text }}</textarea>
+            <br>
+            <button type="submit">Analyze Posting</button>
+        </form>
+    </div>
+
+    {% if result %}
+    <div class="card">
+        <h2>Analysis Report</h2>
+
+        <span class="risk-badge risk-{{ result.risk_level.split(' ')[0] }}">
+            {{ result.risk_level }}
+        </span>
+
+        <div class="score-bar-bg">
+            <div class="score-bar-fill" style="width: {{ result.score }}%; background:
+                {% if result.score >= 50 %}#dc2626{% elif result.score >= 20 %}#d97706{% else %}#16a34a{% endif %};">
+            </div>
+        </div>
+        <p><strong>Risk Score:</strong> {{ result.score }} / 100</p>
+
+        <p class="message">{{ result.message }}</p>
+
+        {% if result.reasons %}
+        <h3>Red Flags Detected</h3>
+        <ul class="reason-list">
+            {% for r in result.reasons %}
+            <li><strong>+{{ r.points }} pts</strong> — {{ r.reason }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="no-flags">✅ No red flags detected by the rule engine.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+
+<footer>
+    Educational cybersecurity project — always verify job offers independently. Not a substitute for professional judgment.
+</footer>
+
+</body>
+</html>
